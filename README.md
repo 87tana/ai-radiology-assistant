@@ -31,32 +31,6 @@ The design emphasizes modularity and separation of concerns between training, in
 * Normalization (mean=0.5, std=0.5)
 
 ---
-
-## Evaluation
-
-### Performance
-
-* Validation Accuracy: ~96–97%
-
-### Training Dynamics
-
-![Loss](results/loss_curve.png)
-
-![Accuracy](results/accuracy_curve.png)
-
-### Error Analysis
-
-![Confusion Matrix](results/confusion_matrix.png)
-
-The confusion matrix indicates:
-
-* Low false positive rate (healthy classified as pneumonia)
-* Low false negative rate (missed pneumonia cases)
-
-This balance is important in medical contexts where both types of errors carry different risks.
-
----
-
 ## Inference Design
 
 Inference is implemented as a standalone module to ensure consistency between training and deployment.
