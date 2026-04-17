@@ -1,58 +1,79 @@
-# AI Radiology Assistant — Chest X-ray Classification
+# AI Radiology Assistant — Pneumonia Detection from Chest X-rays
 
-## Overview
+## Problem Statement
 
-This project presents an end-to-end machine learning pipeline for detecting pneumonia from chest X-ray images. It covers the full workflow from model development and evaluation to deployment via an API.
-
-The goal is to demonstrate practical experience in building, evaluating, and deploying a deep learning model in a production-oriented setup.
+Early detection of pneumonia from chest X-ray images is a critical task in medical imaging. This project implements a deep learning-based classification system to distinguish between normal and pneumonia cases, with a focus on building a reproducible and deployable ML pipeline.
 
 ---
 
-## Approach
+## System Overview
 
-A ResNet18-based convolutional neural network was trained on chest X-ray images to classify cases into two categories:
+The project is structured as an end-to-end machine learning system, including:
 
-* NORMAL
-* PNEUMONIA
+* Model development and evaluation (PyTorch)
+* Inference pipeline with consistent preprocessing
+* REST API using FastAPI
+* Containerization using Docker
 
-Images were resized to 224×224 and normalized before training. The model was evaluated using validation accuracy, loss curves, and a confusion matrix to better understand prediction behavior.
+The design emphasizes modularity and separation of concerns between training, inference, and serving.
 
 ---
 
-## Results
+## Model
 
-The model achieved approximately 96–97% validation accuracy.
+* Architecture: ResNet18
+* Input: 224×224 grayscale X-ray images
+* Output: Binary classification (NORMAL / PNEUMONIA)
 
-### Training and Validation Loss
+### Preprocessing
+
+* Resize to 224×224
+* Normalization (mean=0.5, std=0.5)
+
+---
+
+## Evaluation
+
+### Performance
+
+* Validation Accuracy: ~96–97%
+
+### Training Dynamics
 
 ![Loss](results/loss_curve.png)
 
-### Validation Accuracy
-
 ![Accuracy](results/accuracy_curve.png)
 
-### Confusion Matrix
+### Error Analysis
 
-![Confusion](results/confusion_matrix.png)
+![Confusion Matrix](results/confusion_matrix.png)
 
-The confusion matrix shows a balanced performance with relatively few false positives and false negatives.
+The confusion matrix indicates:
+
+* Low false positive rate (healthy classified as pneumonia)
+* Low false negative rate (missed pneumonia cases)
+
+This balance is important in medical contexts where both types of errors carry different risks.
 
 ---
 
-## Inference Pipeline
+## Inference Design
 
-A separate inference module was implemented to:
+Inference is implemented as a standalone module to ensure consistency between training and deployment.
 
-* Load trained model weights
-* Apply consistent preprocessing
-* Return both prediction and confidence score
+Key steps:
 
-Example output:
+1. Load trained weights
+2. Apply identical preprocessing pipeline
+3. Compute softmax probabilities
+4. Return prediction with confidence score
 
-```json
+Example response:
+
+```json id="d3b9wp"
 {
-  "prediction": "NORMAL",
-  "confidence": 0.95
+  "prediction": "PNEUMONIA",
+  "confidence": 0.97
 }
 ```
 
@@ -60,37 +81,30 @@ Example output:
 
 ## API
 
-The model is served via FastAPI.
+The model is exposed via a FastAPI service.
 
 Run locally:
 
-```bash
+```bash id="t6v6bg"
 uvicorn api.main:app --reload
 ```
 
-Then open:
+Interactive API:
 
-```
+```id="b8ndcu"
 http://127.0.0.1:8000/docs
 ```
 
-The API allows users to upload an X-ray image and receive a prediction with confidence.
+The `/predict` endpoint accepts an image file and returns prediction + confidence.
 
 ---
 
-## Docker
+## Containerization
 
-The application is containerized for reproducibility.
+The application is containerized for portability and reproducibility.
 
-Build:
-
-```bash
+```bash id="g3nv8s"
 docker build -t ai-radiology .
-```
-
-Run:
-
-```bash
 docker run -p 8000:8000 ai-radiology
 ```
 
@@ -98,21 +112,34 @@ docker run -p 8000:8000 ai-radiology
 
 ## Project Structure
 
-```
-api/        FastAPI application
+```id="7f6x7g"
+api/        FastAPI service
 src/        Model and inference logic
 models/     Trained weights
-results/    Evaluation plots
+results/    Evaluation artifacts
 ```
 
 ---
 
-## Key Takeaways
+## Design Considerations
 
-* Built an end-to-end ML pipeline from training to deployment
-* Evaluated model performance beyond accuracy using confusion matrix
-* Designed a reusable inference module
-* Deployed the model via FastAPI and Docker
+* Separation of training and inference logic
+* Reproducible preprocessing pipeline
+* Lightweight API for low-latency inference
+* Docker-based deployment for environment consistency
 
 ---
+
+## Limitations & Future Work
+
+* Binary classification only (no localization)
+* No calibration of confidence scores
+* No dataset versioning or experiment tracking
+
+Potential improvements:
+
+* Extend to multi-class or segmentation tasks
+* Add model monitoring and logging
+* Deploy to cloud (e.g., AWS/GCP) with scaling support
+
 
